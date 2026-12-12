@@ -165,3 +165,42 @@ export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
 
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
 }
+
+/** theme1.xml minimal dengan font major (judul) dan minor (isi). */
+export function tema(major: string, minor: string): string {
+  return (
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Tema Uji">` +
+    `<a:themeElements><a:fontScheme name="Uji">` +
+    `<a:majorFont><a:latin typeface="${major}"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>` +
+    `<a:minorFont><a:latin typeface="${minor}"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont>` +
+    `</a:fontScheme></a:themeElements></a:theme>`
+  )
+}
+
+export interface OpsiStyle {
+  id: string
+  nama?: string
+  jenis?: 'paragraph' | 'character'
+  basedOn?: string
+  default?: boolean
+  pPr?: string
+  rPr?: string
+}
+
+/** Satu w:style. */
+export function style(o: OpsiStyle): string {
+  return (
+    `<w:style w:type="${o.jenis ?? 'paragraph'}" w:styleId="${o.id}"${o.default ? ' w:default="1"' : ''}>` +
+    `<w:name w:val="${o.nama ?? o.id}"/>` +
+    (o.basedOn ? `<w:basedOn w:val="${o.basedOn}"/>` : '') +
+    (o.pPr ? `<w:pPr>${o.pPr}</w:pPr>` : '') +
+    (o.rPr ? `<w:rPr>${o.rPr}</w:rPr>` : '') +
+    `</w:style>`
+  )
+}
+
+/** w:docDefaults. */
+export function docDefaults(rPr = '', pPr = ''): string {
+  return `<w:docDefaults><w:rPrDefault><w:rPr>${rPr}</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>${pPr}</w:pPr></w:pPrDefault></w:docDefaults>`
+}

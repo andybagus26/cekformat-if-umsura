@@ -1,4 +1,6 @@
 import JSZip from 'jszip'
+import { bacaRelasiDokumen, cariRelasi, type Relasi } from './rels'
+import { bacaStyles, type KoleksiStyle } from './style'
 import { DocxError, parseXml } from './xml'
 
 /** Isi .docx yang sudah dibuka: XML utama plus bagian lain yang dibutuhkan pemeriksa. */
@@ -6,6 +8,10 @@ export interface DokumenDocx {
   zip: JSZip
   /** word/document.xml */
   document: Document
+  /** Relasi dokumen (styles, theme, footer, ...). */
+  relasi: Map<string, Relasi>
+  /** Style dan font tema yang sudah dibaca. */
+  styles: KoleksiStyle
 }
 
 type Masukan = ArrayBuffer | Uint8Array | Blob
@@ -28,7 +34,10 @@ export async function bukaDocx(data: Masukan): Promise<DokumenDocx> {
   if (!file) throw new DocxError('File ini tidak berisi dokumen Word (word/document.xml tidak ditemukan).')
 
   const document = parseXml(await file.async('string'), 'word/document.xml')
-  return { zip, document }
+  const relasi = await bacaRelasiDokumen(zip)
+  const stylesXml = await bacaBagian(zip, cariRelasi(relasi, 'styles')?.path ?? 'word/styles.xml')
+  const themeXml = await bacaBagian(zip, cariRelasi(relasi, 'theme')?.path ?? 'word/theme/theme1.xml')
+  return { zip, document, relasi, styles: bacaStyles(stylesXml, themeXml) }
 }
 
 /** Baca bagian XML opsional dari ZIP; null bila tidak ada. */
