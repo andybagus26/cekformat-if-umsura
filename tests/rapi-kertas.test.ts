@@ -25,7 +25,7 @@ async function docXml(data: Uint8Array) {
 }
 
 /** Dokumen diawali BAB I (tanpa sampul) dengan satu section. */
-const satuSection = (o: Parameters<typeof sectPr>[0]): OpsiDocx => ({ styles: stylesPedoman(), body: p('BAB I') + p(ISI) + sectPr(o) })
+const satuSection = (o: Parameters<typeof sectPr>[0]): OpsiDocx => ({ styles: stylesPedoman(), body: p('BAB I', { style: 'Heading1' }) + p(ISI) + sectPr(o) })
 
 describe('rapikan: kertas dan margin', () => {
   it('membetulkan A4 dan margin di section 2, lalu pemeriksaan ulang 0 salah', async () => {
