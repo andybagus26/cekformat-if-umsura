@@ -1,0 +1,195 @@
+{
+  "$schema": "./rules.schema.json",
+  "pedoman": {
+    "nama": "Pedoman Penulisan Skripsi Informatika",
+    "institusi": "Program Studi Informatika, Fakultas Teknik, Universitas Muhammadiyah Surabaya",
+    "tahun": 2020,
+    "sumber": "https://informatika.ft.um-surabaya.ac.id/assets/files/2fda8109-b8e7-11ed-8ce7-da16932944bc_Pedoman%20TA%20IF.pdf"
+  },
+  "toleransi": {
+    "panjang_cm": 0.1
+  },
+  "aturan": [
+    {
+      "id": "kertas.ukuran",
+      "deskripsi": "Ukuran kertas A5",
+      "mode": "otomatis",
+      "nilai": { "nama": "A5", "lebar_cm": 14.8, "tinggi_cm": 21 },
+      "halaman": 35,
+      "verified": false
+    },
+    {
+      "id": "margin.atas",
+      "deskripsi": "Margin atas",
+      "mode": "otomatis",
+      "nilai": { "cm": 2.5 },
+      "halaman": 25,
+      "verified": false
+    },
+    {
+      "id": "margin.kiri",
+      "deskripsi": "Margin kiri",
+      "mode": "otomatis",
+      "nilai": { "cm": 2.5 },
+      "halaman": 25,
+      "verified": false
+    },
+    {
+      "id": "margin.kanan",
+      "deskripsi": "Margin kanan",
+      "mode": "otomatis",
+      "nilai": { "cm": 2 },
+      "halaman": 25,
+      "verified": false
+    },
+    {
+      "id": "margin.bawah",
+      "deskripsi": "Margin bawah",
+      "mode": "otomatis",
+      "nilai": { "cm": 2 },
+      "halaman": 25,
+      "verified": false
+    },
+    {
+      "id": "nomor_halaman.posisi",
+      "deskripsi": "Nomor halaman di tengah bawah, 1,25 cm dari tepi bawah kertas",
+      "mode": "otomatis",
+      "nilai": { "letak": "bawah", "perataan": "tengah", "jarak_tepi_bawah_cm": 1.25 },
+      "halaman": 25,
+      "verified": false
+    },
+    {
+      "id": "nomor_halaman.format",
+      "deskripsi": "Angka romawi kecil untuk bagian awal, angka Arab mulai BAB I",
+      "mode": "otomatis",
+      "nilai": { "bagian_awal": "lowerRoman", "mulai_bab_1": "decimal" },
+      "halaman": 25,
+      "verified": false
+    },
+    {
+      "id": "font.nama",
+      "deskripsi": "Jenis huruf Times New Roman",
+      "mode": "otomatis",
+      "nilai": { "nama": "Times New Roman" },
+      "halaman": 24,
+      "verified": false
+    },
+    {
+      "id": "ukuran.isi",
+      "deskripsi": "Ukuran huruf teks isi",
+      "mode": "otomatis",
+      "nilai": { "pt": 10 },
+      "halaman": 24,
+      "verified": false
+    },
+    {
+      "id": "ukuran.caption",
+      "deskripsi": "Ukuran huruf judul tabel dan gambar",
+      "mode": "otomatis",
+      "nilai": { "pt": 10 },
+      "halaman": 24,
+      "verified": false
+    },
+    {
+      "id": "ukuran.daftar_pustaka",
+      "deskripsi": "Ukuran huruf daftar pustaka",
+      "mode": "otomatis",
+      "nilai": { "pt": 10 },
+      "halaman": 24,
+      "verified": false
+    },
+    {
+      "id": "ukuran.judul_bab",
+      "deskripsi": "Judul bab 12 pt tebal",
+      "mode": "otomatis",
+      "nilai": { "pt": 12, "tebal": true },
+      "halaman": 24,
+      "verified": false
+    },
+    {
+      "id": "ukuran.judul_sampul",
+      "deskripsi": "Judul di sampul 14 pt tebal",
+      "mode": "otomatis",
+      "nilai": { "pt": 14, "tebal": true },
+      "halaman": 24,
+      "verified": false
+    },
+    {
+      "id": "spasi.isi",
+      "deskripsi": "Spasi baris teks isi 1,15",
+      "mode": "otomatis",
+      "nilai": { "kelipatan": 1.15 },
+      "halaman": 25,
+      "verified": false
+    },
+    {
+      "id": "spasi.daftar_pustaka",
+      "deskripsi": "Spasi baris daftar pustaka 1",
+      "mode": "otomatis",
+      "nilai": { "kelipatan": 1 },
+      "halaman": 26,
+      "verified": false
+    },
+    {
+      "id": "caption.tabel",
+      "deskripsi": "Judul tabel diletakkan di atas tabel",
+      "mode": "otomatis",
+      "nilai": { "posisi": "atas" },
+      "halaman": 21,
+      "verified": false
+    },
+    {
+      "id": "caption.gambar",
+      "deskripsi": "Judul gambar diletakkan di bawah gambar",
+      "mode": "otomatis",
+      "nilai": { "posisi": "bawah" },
+      "halaman": 21,
+      "verified": false
+    },
+    {
+      "id": "spasi.abstrak",
+      "deskripsi": "Spasi baris abstrak",
+      "mode": "cek_manual",
+      "nilai": null,
+      "halaman": null,
+      "verified": false,
+      "catatan": "Pedoman ambigu: spasi abstrak bisa 1 atau 1,15. Periksa dengan pembimbing."
+    },
+    {
+      "id": "indentasi.baris_pertama",
+      "deskripsi": "Indentasi baris pertama paragraf",
+      "mode": "cek_manual",
+      "nilai": null,
+      "halaman": null,
+      "verified": false,
+      "catatan": "Pedoman tidak menyebut besar indentasi baris pertama."
+    },
+    {
+      "id": "spasi.subjudul_sebelum_sesudah",
+      "deskripsi": "Spasi sebelum dan sesudah subjudul",
+      "mode": "cek_manual",
+      "nilai": null,
+      "halaman": null,
+      "verified": false,
+      "catatan": "Pedoman tidak menyebut nilai pasti spasi sebelum/sesudah subjudul."
+    },
+    {
+      "id": "ukuran.subjudul",
+      "deskripsi": "Ukuran huruf subjudul",
+      "mode": "cek_manual",
+      "nilai": null,
+      "halaman": null,
+      "verified": false,
+      "catatan": "Pedoman tidak menyebut ukuran huruf subjudul secara pasti."
+    },
+    {
+      "id": "margin.sampul",
+      "deskripsi": "Margin halaman sampul",
+      "mode": "cek_manual",
+      "nilai": null,
+      "halaman": null,
+      "verified": false,
+      "catatan": "Pedoman tidak jelas apakah margin sampul sama dengan margin isi."
+    }
+  ]
+}

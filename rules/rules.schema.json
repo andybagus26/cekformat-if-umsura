@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/andybagus26/cekformat-if-umsura/rules/rules.schema.json",
+  "title": "Aturan format skripsi",
+  "description": "Kumpulan aturan pasti untuk satu pedoman penulisan. Nilai memakai satuan pedoman (cm, pt, kelipatan spasi); konversi ke satuan OOXML dikerjakan di kode.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pedoman", "toleransi", "aturan"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "pedoman": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nama", "institusi", "tahun", "sumber"],
+      "properties": {
+        "nama": { "type": "string", "minLength": 1 },
+        "institusi": { "type": "string", "minLength": 1 },
+        "tahun": { "type": "integer", "minimum": 2000 },
+        "sumber": { "type": "string", "format": "uri" }
+      }
+    },
+    "toleransi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["panjang_cm"],
+      "properties": {
+        "panjang_cm": {
+          "description": "Selisih maksimal untuk ukuran kertas, margin, dan jarak (cm).",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "aturan": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/aturan" }
+    }
+  },
+  "definitions": {
+    "aturan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "deskripsi", "mode", "nilai", "halaman", "verified"],
+      "properties": {
+        "id": {
+          "description": "Pengenal unik, huruf kecil dipisah titik, misalnya margin.atas.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+        },
+        "deskripsi": { "type": "string", "minLength": 1 },
+        "mode": {
+          "description": "otomatis: diperiksa dengan aturan pasti. cek_manual: pedoman ambigu/bertentangan, selalu dilaporkan sebagai cek_manual.",
+          "enum": ["otomatis", "cek_manual"]
+        },
+        "nilai": {
+          "description": "Nilai yang diharapkan. null hanya boleh untuk aturan cek_manual."
+        },
+        "halaman": {
+          "description": "Halaman PDF pedoman. null jika belum diketahui.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "verified": {
+          "description": "true hanya setelah nilai dicocokkan manusia dengan PDF pedoman.",
+          "type": "boolean"
+        },
+        "catatan": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "otomatis" } } },
+          "then": {
+            "properties": { "nilai": { "not": { "type": "null" } }, "halaman": { "type": "integer" } }
+          }
+        },
+        {
+          "if": { "properties": { "mode": { "const": "cek_manual" } } },
+          "then": { "required": ["catatan"] }
+        }
+      ]
+    }
+  }
+}
