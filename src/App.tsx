@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ringkas, type Temuan } from './cek'
 import { periksaFile } from './periksa'
+import { EVENT_OFFLINE_SIAP, sudahSiapOffline } from './pwa'
 import { aturanUmsIf2020 } from './rules'
 import { DaftarTemuan } from './ui/DaftarTemuan'
 import { Ringkasan, type Filter } from './ui/Ringkasan'
@@ -18,6 +19,13 @@ export default function App() {
   const [keadaan, setKeadaan] = useState<Keadaan>({ tahap: 'awal' })
   const [filter, setFilter] = useState<Filter>('semua')
   const belumDiverifikasi = rules.aturan.filter((a) => !a.verified).length
+  const [offline, setOffline] = useState(sudahSiapOffline)
+
+  useEffect(() => {
+    const siap = () => setOffline(true)
+    window.addEventListener(EVENT_OFFLINE_SIAP, siap)
+    return () => window.removeEventListener(EVENT_OFFLINE_SIAP, siap)
+  }, [])
 
   const periksa = async (file: File) => {
     setKeadaan({ tahap: 'memeriksa', nama: file.name })
@@ -81,6 +89,7 @@ export default function App() {
       </section>
 
       <footer className="kaki">
+        {offline && <p className="kaki__offline">Sudah bisa dipakai tanpa internet di perangkat ini.</p>}
         Sumber terbuka ·{' '}
         <a href="https://github.com/andybagus26/cekformat-if-umsura" target="_blank" rel="noreferrer">
           GitHub

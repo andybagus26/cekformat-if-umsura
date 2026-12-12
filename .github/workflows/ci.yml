@@ -21,5 +21,6 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run cek:pwa
       - name: Fixture di repo sama dengan hasil script
         run: npm run fixture && git diff --exit-code tests/fixtures/generated

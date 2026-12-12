@@ -297,3 +297,8 @@ h1 {
   font-size: 0.85rem;
   text-align: center;
 }
+
+.kaki__offline {
+  margin: 0 0 0.25rem;
+  color: var(--sesuai);
+}

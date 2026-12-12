@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview",
-    "fixture": "node scripts/buat-fixture.ts"
+    "fixture": "node scripts/buat-fixture.ts",
+    "cek:pwa": "node scripts/cek-pwa.ts"
   },
   "dependencies": {
     "jszip": "^3.10.2",
@@ -33,6 +34,7 @@
     "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   }
 }
