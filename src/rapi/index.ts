@@ -15,6 +15,7 @@ import { rapikanFont } from './font'
 import { rapikanKertasMargin } from './kertas-margin'
 import { POLA_BAGIAN_TEKS, sidikJari } from './sidik'
 import { simpanSalinan } from './simpan'
+import { rapikanUkuran } from './ukuran'
 
 export type { Catatan, Dilewati, Perubahan } from './jenis'
 
@@ -67,6 +68,7 @@ export async function rapikan(data: ArrayBuffer | Uint8Array, rules: FileAturan)
 
   rapikanKertasMargin(sections, rules, sectionSampul(paragraf, jenis), catatan)
   rapikanFont(paragraf, jenis, rules, catatan)
+  rapikanUkuran(paragraf, jenis, rules, catatan)
 
   const hasil = await simpanSalinan(
     zip,
