@@ -40,6 +40,8 @@ describe('klasifikasi', () => {
       'tabel: Januari',
       'tabel: Tanam',
       'isi: Penelitian ini memba',
+      'kosong: ',
+      'caption: Gambar 1.1 Alur kerj',
       'judul_lain: DAFTAR PUSTAKA',
       'daftar_pustaka: Fiktif, A. (2020). B',
     ])
@@ -158,6 +160,7 @@ describe('periksaDokumen: fixture salah font dan ukuran', () => {
     const salah = t.filter((x) => x.status === 'salah').map((x) => `${x.aturanId}: ${x.lokasi.split('"')[1].slice(0, 15)}`)
     expect(salah.sort()).toEqual([
       'font.nama: Penelitian ini ',
+      'ukuran.caption: Gambar 1.1 Alur',
       'ukuran.caption: Tabel 1.1 Jadwa',
       'ukuran.daftar_pustaka: Fiktif, A. (202',
       'ukuran.judul_bab: BAB I',

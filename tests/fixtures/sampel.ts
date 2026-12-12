@@ -2,7 +2,7 @@
  * Dokumen sampel. Semua teks adalah karangan (aplikasi fiktif "SiPadi"),
  * bukan skripsi mahasiswa sungguhan.
  */
-import { cm, docDefaults, p, sectPr, style, tema, type OpsiDocx } from './builder.ts'
+import { cm, docDefaults, gambar, nomorHalaman, p, sectPr, style, tema, type OpsiDocx, type OpsiSectPr } from './builder.ts'
 
 export const ISI =
   'Penelitian ini membahas rancangan aplikasi SiPadi untuk mencatat jadwal tanam ' +
@@ -25,6 +25,13 @@ export interface OpsiSampel {
   spasiNormal?: number
   /** w:line spasi style Bibliography (setengah: 240). */
   spasiPustaka?: number
+  /** Penimpa sectPr bagian awal / bagian BAB. */
+  sectAwal?: OpsiSectPr
+  sectBab?: OpsiSectPr
+  /** Perataan nomor halaman di footer bagian BAB. */
+  jcNomorBab?: string
+  /** Letakkan judul tabel di bawah tabel dan judul gambar di atas gambar. */
+  captionTerbalik?: boolean
 }
 
 /** styles.xml yang mengikuti pedoman (dengan opsi untuk menyisipkan kesalahan). */
@@ -72,27 +79,35 @@ function tabel(): string {
 
 /** Skripsi mini: sampul + kata pengantar (romawi kecil), lalu BAB I sampai daftar pustaka (angka). */
 export function sampelSkripsi(o: OpsiSampel = {}): OpsiDocx {
+  const captionTabel = p('Tabel 1.1 Jadwal tanam fiktif', { style: 'Caption' })
+  const captionGambar = p('Gambar 1.1 Alur kerja aplikasi SiPadi', { style: 'Caption' })
   return {
     theme: tema('Calibri Light', 'Calibri'),
     styles: stylesPedoman(o),
+    footers: {
+      rIdFooterAwal: nomorHalaman({ jc: 'center' }),
+      rIdFooterBab: nomorHalaman({ jc: o.jcNomorBab ?? 'center', kompleks: true }),
+    },
     body: [
       p('RANCANG BANGUN APLIKASI SIPADI UNTUK PENCATATAN JADWAL TANAM', { style: 'Title' }),
       p('SKRIPSI'),
       p('ABSTRAK', { style: 'Heading1' }),
       p(ISI, { pPr: '<w:spacing w:line="240" w:lineRule="auto"/>' }),
       p('KATA PENGANTAR', { style: 'Heading1' }),
-      p(ISI, { sectPr: sectPr({ formatNomor: 'lowerRoman', mulaiNomor: 1 }) }),
+      p(ISI, {
+        sectPr: sectPr({ formatNomor: 'lowerRoman', mulaiNomor: 1, footerRef: 'rIdFooterAwal', ...o.sectAwal }),
+      }),
       p('BAB I', { style: 'Heading1' }),
       p('PENDAHULUAN', { style: 'Heading1' }),
       p('1.1 Latar Belakang', { style: 'Heading2' }),
       p(ISI, { rPr: o.rPrIsi }),
       ...(o.kode ? [p('print("halo SiPadi")', { rPr: '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>' })] : []),
-      p('Tabel 1.1 Jadwal tanam fiktif', { style: 'Caption' }),
-      tabel(),
+      ...(o.captionTerbalik ? [tabel(), captionTabel] : [captionTabel, tabel()]),
       p(ISI),
+      ...(o.captionTerbalik ? [captionGambar, gambar()] : [gambar(), captionGambar]),
       p('DAFTAR PUSTAKA', { style: 'Heading1' }),
       p('Fiktif, A. (2020). Buku Karangan tentang Padi. Surabaya: Penerbit Khayalan.', { style: 'Bibliography' }),
-      sectPr({ formatNomor: 'decimal', mulaiNomor: 1 }),
+      sectPr({ formatNomor: 'decimal', mulaiNomor: 1, footerRef: 'rIdFooterBab', ...o.sectBab }),
     ].join(''),
   }
 }
@@ -101,16 +116,8 @@ export function sampelSkripsi(o: OpsiSampel = {}): OpsiDocx {
 export const sampelBenar = () => sampelSkripsi()
 
 /** Section 1 benar; section 2 memakai A4 dengan margin kiri 3 cm dan atas 3 cm. */
-export function sampelSalahKertasMargin(): OpsiDocx {
-  const dok = sampelSkripsi()
-  return {
-    ...dok,
-    body: dok.body.replace(
-      sectPr({ formatNomor: 'decimal', mulaiNomor: 1 }),
-      sectPr({ lebar: 11906, tinggi: 16838, kiri: cm(3), atas: cm(3), formatNomor: 'decimal', mulaiNomor: 1 }),
-    ),
-  }
-}
+export const sampelSalahKertasMargin = () =>
+  sampelSkripsi({ sectBab: { lebar: 11906, tinggi: 16838, kiri: cm(3), atas: cm(3) } })
 
 /** Judul bab 14 pt, caption 11 pt, pustaka 12 pt, satu paragraf isi Arial, plus kode Courier New. */
 export const sampelSalahFontUkuran = () =>
@@ -125,10 +132,23 @@ export const sampelSalahFontUkuran = () =>
 /** Isi berspasi 1,5 (dari style Normal) dan daftar pustaka berspasi 1,15. */
 export const sampelSalahSpasi = () => sampelSkripsi({ spasiNormal: 360, spasiPustaka: 276 })
 
+/**
+ * Bagian awal bernomor angka (seharusnya romawi kecil), nomor BAB rata kanan dengan
+ * jarak footer 2 cm, judul tabel di bawah tabel, judul gambar di atas gambar.
+ */
+export const sampelSalahNomorCaption = () =>
+  sampelSkripsi({
+    sectAwal: { formatNomor: 'decimal' },
+    sectBab: { footer: cm(2) },
+    jcNomorBab: 'right',
+    captionTerbalik: true,
+  })
+
 /** Semua sampel yang ditulis ke tests/fixtures/generated/ oleh script. */
 export const SEMUA_SAMPEL: Record<string, () => OpsiDocx> = {
   benar: sampelBenar,
   'salah-kertas-margin': sampelSalahKertasMargin,
   'salah-font-ukuran': sampelSalahFontUkuran,
   'salah-spasi': sampelSalahSpasi,
+  'salah-nomor-caption': sampelSalahNomorCaption,
 }

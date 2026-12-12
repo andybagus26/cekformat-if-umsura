@@ -20,6 +20,8 @@ export interface OpsiDocx {
   theme?: string
   /** Footer: id relasi → isi w:ftr (tanpa pembungkus). */
   footers?: Record<string, string>
+  /** Header: id relasi → isi w:hdr (tanpa pembungkus). */
+  headers?: Record<string, string>
 }
 
 export function esc(teks: string): string {
@@ -39,6 +41,12 @@ export interface OpsiSectPr {
   tanpa?: string[]
   /** id relasi footer default. */
   footerRef?: string
+  /** id relasi footer halaman pertama (dipakai bila titlePg). */
+  footerPertamaRef?: string
+  /** id relasi header default. */
+  headerRef?: string
+  /** Halaman pertama section berbeda (w:titlePg). */
+  titlePg?: boolean
   /** Format nomor halaman, misalnya lowerRoman atau decimal. */
   formatNomor?: string
   mulaiNomor?: number
@@ -59,14 +67,17 @@ export function sectPr(o: OpsiSectPr = {}): string {
     .filter(([k]) => !o.tanpa?.includes(k))
     .map(([k, v]) => `w:${k}="${v}"`)
     .join(' ')
-  const ref = o.footerRef ? `<w:footerReference w:type="default" r:id="${o.footerRef}"/>` : ''
+  const ref =
+    (o.headerRef ? `<w:headerReference w:type="default" r:id="${o.headerRef}"/>` : '') +
+    (o.footerRef ? `<w:footerReference w:type="default" r:id="${o.footerRef}"/>` : '') +
+    (o.footerPertamaRef ? `<w:footerReference w:type="first" r:id="${o.footerPertamaRef}"/>` : '')
   const nomor =
     o.formatNomor || o.mulaiNomor
       ? `<w:pgNumType${o.formatNomor ? ` w:fmt="${o.formatNomor}"` : ''}${o.mulaiNomor ? ` w:start="${o.mulaiNomor}"` : ''}/>`
       : ''
   return (
     `<w:sectPr>${ref}<w:pgSz w:w="${o.lebar ?? 8391}" w:h="${o.tinggi ?? 11906}"/>` +
-    `<w:pgMar ${atrMar}/>${nomor}</w:sectPr>`
+    `<w:pgMar ${atrMar}/>${nomor}${o.titlePg ? '<w:titlePg/>' : ''}</w:sectPr>`
   )
 }
 
@@ -97,6 +108,7 @@ export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
   const zip = new JSZip()
   const tambah = (path: string, isi: string) => zip.file(path, isi, { date: TANGGAL, createFolders: false })
   const footers = Object.entries(o.footers ?? {})
+  const headers = Object.entries(o.headers ?? {})
 
   const override = [
     `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>`,
@@ -109,6 +121,10 @@ export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
     ...footers.map(
       ([id]) =>
         `<Override PartName="/word/footer-${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>`,
+    ),
+    ...headers.map(
+      ([id]) =>
+        `<Override PartName="/word/header-${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>`,
     ),
   ].join('')
 
@@ -138,6 +154,10 @@ export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
       ([id]) =>
         `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer-${id}.xml"/>`,
     ),
+    ...headers.map(
+      ([id]) =>
+        `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header-${id}.xml"/>`,
+    ),
   ].join('')
   tambah(
     'word/_rels/document.xml.rels',
@@ -160,6 +180,13 @@ export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
     tambah(
       `word/footer-${id}.xml`,
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}>${isi}</w:ftr>`,
+    )
+  }
+
+  for (const [id, isi] of headers) {
+    tambah(
+      `word/header-${id}.xml`,
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>${isi}</w:hdr>`,
     )
   }
 
@@ -203,4 +230,36 @@ export function style(o: OpsiStyle): string {
 /** w:docDefaults. */
 export function docDefaults(rPr = '', pPr = ''): string {
   return `<w:docDefaults><w:rPrDefault><w:rPr>${rPr}</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>${pPr}</w:pPr></w:pPrDefault></w:docDefaults>`
+}
+
+export interface OpsiNomor {
+  /** Perataan paragraf footer; kosongkan untuk mewarisi dari style. */
+  jc?: string
+  /** Sisipkan tab sebelum nomor (penengahan memakai tab stop). */
+  tab?: boolean
+  /** Pakai field kompleks (fldChar + instrText) alih-alih fldSimple. */
+  kompleks?: boolean
+  /** Instruksi field, default " PAGE ". */
+  instr?: string
+}
+
+/** Paragraf berisi field nomor halaman, untuk footer atau header. */
+export function nomorHalaman(o: OpsiNomor = {}): string {
+  const instr = o.instr ?? ' PAGE '
+  const pPr = o.jc ? `<w:pPr><w:jc w:val="${o.jc}"/></w:pPr>` : ''
+  const tab = o.tab ? '<w:r><w:tab/></w:r>' : ''
+  const field = o.kompleks
+    ? `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve">${instr}</w:instrText></w:r>` +
+      `<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`
+    : `<w:fldSimple w:instr="${instr}"><w:r><w:t>1</w:t></w:r></w:fldSimple>`
+  return `<w:p>${pPr}${tab}${field}</w:p>`
+}
+
+/** Paragraf berisi gambar (bentuk VML sederhana, bisa dibuka Word). */
+export function gambar(): string {
+  return (
+    '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:pict>' +
+    '<v:rect xmlns:v="urn:schemas-microsoft-com:vml" style="width:120pt;height:60pt" fillcolor="#cccccc"/>' +
+    '</w:pict></w:r></w:p>'
+  )
 }

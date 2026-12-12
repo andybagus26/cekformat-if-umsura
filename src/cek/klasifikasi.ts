@@ -54,7 +54,7 @@ const JUDUL_LAIN = new Set([
   'PERSEMBAHAN',
 ])
 
-const POLA_BAB = /^BAB\s+[IVXLC]+\b/
+export const POLA_BAB = /^BAB\s+[IVXLC]+\b/
 const POLA_SUBJUDUL = /^\d+(\.\d+)+\.?\s+\S/
 const POLA_CAPTION = /^(tabel|gambar)\s+\d+(\.\d+)*/i
 
