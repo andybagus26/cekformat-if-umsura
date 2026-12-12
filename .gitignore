@@ -1,0 +1,28 @@
+# Dependensi & hasil build
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+
+# Log
+*.log
+npm-debug.log*
+
+# Editor & OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Rahasia
+.env
+.env.*
+.claude/settings.local.json
+
+# Dokumen asli & pedoman: jangan pernah di-commit.
+# Fixture test dibuat oleh script, disimpan di tests/fixtures/generated/.
+*.pdf
+*.docx
+!tests/fixtures/generated/*.docx
+private/
