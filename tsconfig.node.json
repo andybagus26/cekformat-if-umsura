@@ -22,6 +22,7 @@
   "include": [
     "vite.config.ts",
     "vitest.evaluasi.config.ts",
-    "scripts"
+    "scripts",
+    "vitest.skrip.config.ts"
   ]
 }

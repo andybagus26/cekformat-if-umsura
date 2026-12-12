@@ -4,6 +4,7 @@ import { periksaFile } from './periksa'
 import { EVENT_OFFLINE_SIAP, sudahSiapOffline } from './pwa'
 import { aturanUmsIf2020 } from './rules'
 import { DaftarTemuan } from './ui/DaftarTemuan'
+import { Rapikan } from './ui/Rapikan'
 import { Ringkasan, type Filter } from './ui/Ringkasan'
 import { URUTAN_STATUS } from './ui/status'
 import { Unggah } from './ui/Unggah'
@@ -11,7 +12,7 @@ import { Unggah } from './ui/Unggah'
 type Keadaan =
   | { tahap: 'awal' }
   | { tahap: 'memeriksa'; nama: string }
-  | { tahap: 'selesai'; nama: string; temuan: Temuan[] }
+  | { tahap: 'selesai'; nama: string; file: File; temuan: Temuan[] }
   | { tahap: 'gagal'; nama: string; pesan: string }
 
 export default function App() {
@@ -33,7 +34,7 @@ export default function App() {
     const hasil = await periksaFile(file, rules)
     setKeadaan(
       hasil.ok
-        ? { tahap: 'selesai', nama: file.name, temuan: hasil.temuan }
+        ? { tahap: 'selesai', nama: file.name, file, temuan: hasil.temuan }
         : { tahap: 'gagal', nama: file.name, pesan: hasil.pesan },
     )
   }
@@ -84,6 +85,8 @@ export default function App() {
             <h2 className="hasil__judul">Hasil untuk {keadaan.nama}</h2>
             <Ringkasan data={ringkas(temuan)} filter={filter} onFilter={setFilter} />
             <DaftarTemuan temuan={tampil} sumberPedoman={rules.pedoman.sumber} />
+            {/* key: komponen dipasang ulang (state bersih) setiap file baru diperiksa. */}
+            <Rapikan key={`${keadaan.nama}-${keadaan.file.lastModified}-${keadaan.file.size}`} file={keadaan.file} rules={rules} />
           </>
         )}
       </section>

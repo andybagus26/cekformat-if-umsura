@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "fixture": "node scripts/buat-fixture.ts",
     "cek:pwa": "node scripts/cek-pwa.ts",
-    "evaluasi": "vitest run --config vitest.evaluasi.config.ts"
+    "evaluasi": "vitest run --config vitest.evaluasi.config.ts",
+    "contoh:rapi": "vitest run --config vitest.skrip.config.ts"
   },
   "dependencies": {
     "jszip": "^3.10.2",

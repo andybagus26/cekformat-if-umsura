@@ -302,3 +302,47 @@ h1 {
   margin: 0 0 0.25rem;
   color: var(--sesuai);
 }
+
+/* ---------- Rapikan otomatis ---------- */
+
+.rapikan {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  background: var(--kartu);
+}
+
+.rapikan__catatan,
+.rapikan__nonaktif {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+}
+
+.rapikan__nonaktif {
+  color: var(--teks-lemah);
+}
+
+.rapikan__sub {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.rapikan__daftar {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.rapikan__daftar summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.tombol--tautan {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.25rem;
+  text-decoration: none;
+}
