@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Situs tayang di https://andybagus26.github.io/cekformat-if-umsura/ (GitHub Pages proyek).
+  base: '/cekformat-if-umsura/',
   plugins: [
     react(),
     // Service worker (Workbox) menyimpan semua aset build, sehingga aplikasi tetap
