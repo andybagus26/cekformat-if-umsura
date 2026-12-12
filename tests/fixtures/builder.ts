@@ -1,0 +1,167 @@
+/**
+ * Pembuat .docx minimal untuk test. Isinya teks karangan, bukan dokumen mahasiswa.
+ * Dipakai di test (di memori) dan oleh scripts/buat-fixture.ts (ditulis ke disk).
+ */
+import JSZip from 'jszip'
+
+export const CM = 567
+export const cm = (n: number) => Math.round(n * CM)
+
+const NS =
+  'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+  'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+
+export interface OpsiDocx {
+  /** Isi w:body, termasuk w:sectPr akhir (pakai sectPr()). */
+  body: string
+  /** Isi w:styles (tanpa elemen pembungkus). */
+  styles?: string
+  /** theme1.xml lengkap. */
+  theme?: string
+  /** Footer: id relasi → isi w:ftr (tanpa pembungkus). */
+  footers?: Record<string, string>
+}
+
+export function esc(teks: string): string {
+  return teks.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+export interface OpsiSectPr {
+  lebar?: number
+  tinggi?: number
+  atas?: number
+  bawah?: number
+  kiri?: number
+  kanan?: number
+  header?: number
+  footer?: number
+  /** Atribut pgMar yang sengaja dihilangkan, untuk menguji nilai yang tidak tercantum. */
+  tanpa?: string[]
+  /** id relasi footer default. */
+  footerRef?: string
+  /** Format nomor halaman, misalnya lowerRoman atau decimal. */
+  formatNomor?: string
+  mulaiNomor?: number
+}
+
+/** w:sectPr. Default: A5 dengan margin sesuai pedoman. */
+export function sectPr(o: OpsiSectPr = {}): string {
+  const mar: Record<string, number> = {
+    top: o.atas ?? cm(2.5),
+    right: o.kanan ?? cm(2),
+    bottom: o.bawah ?? cm(2),
+    left: o.kiri ?? cm(2.5),
+    header: o.header ?? cm(1.25),
+    footer: o.footer ?? cm(1.25),
+    gutter: 0,
+  }
+  const atrMar = Object.entries(mar)
+    .filter(([k]) => !o.tanpa?.includes(k))
+    .map(([k, v]) => `w:${k}="${v}"`)
+    .join(' ')
+  const ref = o.footerRef ? `<w:footerReference w:type="default" r:id="${o.footerRef}"/>` : ''
+  const nomor =
+    o.formatNomor || o.mulaiNomor
+      ? `<w:pgNumType${o.formatNomor ? ` w:fmt="${o.formatNomor}"` : ''}${o.mulaiNomor ? ` w:start="${o.mulaiNomor}"` : ''}/>`
+      : ''
+  return (
+    `<w:sectPr>${ref}<w:pgSz w:w="${o.lebar ?? 8391}" w:h="${o.tinggi ?? 11906}"/>` +
+    `<w:pgMar ${atrMar}/>${nomor}</w:sectPr>`
+  )
+}
+
+export interface OpsiParagraf {
+  style?: string
+  /** XML tambahan di dalam w:pPr (misalnya w:spacing, w:jc). */
+  pPr?: string
+  /** XML di dalam w:rPr run. */
+  rPr?: string
+  /** sectPr yang menutup section pada paragraf ini. */
+  sectPr?: string
+}
+
+/** Satu paragraf berisi satu run teks. */
+export function p(teks: string, o: OpsiParagraf = {}): string {
+  const style = o.style ? `<w:pStyle w:val="${o.style}"/>` : ''
+  const isiPPr = style + (o.pPr ?? '') + (o.sectPr ?? '')
+  const pPr = isiPPr ? `<w:pPr>${isiPPr}</w:pPr>` : ''
+  const rPr = o.rPr ? `<w:rPr>${o.rPr}</w:rPr>` : ''
+  const run = teks ? `<w:r>${rPr}<w:t xml:space="preserve">${esc(teks)}</w:t></w:r>` : ''
+  return `<w:p>${pPr}${run}</w:p>`
+}
+
+/** Tanggal tetap supaya file hasil script tidak berubah tiap dijalankan. */
+const TANGGAL = new Date(Date.UTC(2020, 0, 1))
+
+export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
+  const zip = new JSZip()
+  const tambah = (path: string, isi: string) => zip.file(path, isi, { date: TANGGAL, createFolders: false })
+  const footers = Object.entries(o.footers ?? {})
+
+  const override = [
+    `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>`,
+    o.styles !== undefined
+      ? `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>`
+      : '',
+    o.theme
+      ? `<Override PartName="/word/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>`
+      : '',
+    ...footers.map(
+      ([id]) =>
+        `<Override PartName="/word/footer-${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>`,
+    ),
+  ].join('')
+
+  tambah(
+    '[Content_Types].xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+      `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+      `<Default Extension="xml" ContentType="application/xml"/>${override}</Types>`,
+  )
+  tambah(
+    '_rels/.rels',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>` +
+      `</Relationships>`,
+  )
+
+  const rels = [
+    o.styles !== undefined
+      ? `<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
+      : '',
+    o.theme
+      ? `<Relationship Id="rIdTheme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>`
+      : '',
+    ...footers.map(
+      ([id]) =>
+        `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer-${id}.xml"/>`,
+    ),
+  ].join('')
+  tambah(
+    'word/_rels/document.xml.rels',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`,
+  )
+
+  tambah(
+    'word/document.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${o.body}</w:body></w:document>`,
+  )
+  if (o.styles !== undefined) {
+    tambah(
+      'word/styles.xml',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NS}>${o.styles}</w:styles>`,
+    )
+  }
+  if (o.theme) tambah('word/theme/theme1.xml', o.theme)
+  for (const [id, isi] of footers) {
+    tambah(
+      `word/footer-${id}.xml`,
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}>${isi}</w:ftr>`,
+    )
+  }
+
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
+}
