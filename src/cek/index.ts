@@ -12,7 +12,15 @@ import { semuaParagraf } from './paragraf'
 import { cekSpasi } from './spasi'
 import type { Temuan } from './temuan'
 
-export async function periksaDokumen(dok: DokumenDocx, rules: FileAturan): Promise<Temuan[]> {
+/**
+ * Jalankan semua pemeriksaan. Secara bawaan temuan per paragraf diringkas (lihat kelompok.ts);
+ * evaluasi memakai { kelompok: false } supaya setiap paragraf bisa dihitung.
+ */
+export async function periksaDokumen(
+  dok: DokumenDocx,
+  rules: FileAturan,
+  opsi: { kelompok?: boolean } = {},
+): Promise<Temuan[]> {
   const sections = bacaSection(dok.document)
   const paragraf = semuaParagraf(dok, sections)
   const jenis = klasifikasi(paragraf)
@@ -23,7 +31,7 @@ export async function periksaDokumen(dok: DokumenDocx, rules: FileAturan): Promi
     ...cekPosisiNomor(sections, nomor, rules),
     ...cekFormatNomor(sections, nomor, paragraf, jenis, rules),
     ...cekPosisiCaption(paragraf, jenis, rules),
-    ...kelompokkan([
+    ...(opsi.kelompok === false ? (x: Temuan[]) => x : kelompokkan)([
       ...cekFont(paragraf, jenis, rules),
       ...cekUkuran(paragraf, jenis, rules),
       ...cekSpasi(paragraf, jenis, rules),

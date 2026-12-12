@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "fixture": "node scripts/buat-fixture.ts",
-    "cek:pwa": "node scripts/cek-pwa.ts"
+    "cek:pwa": "node scripts/cek-pwa.ts",
+    "evaluasi": "vitest run --config vitest.evaluasi.config.ts"
   },
   "dependencies": {
     "jszip": "^3.10.2",

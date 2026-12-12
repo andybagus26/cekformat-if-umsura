@@ -28,6 +28,7 @@
   "include": [
     "src",
     "tests",
-    "rules"
+    "rules",
+    "evaluasi"
   ]
 }
