@@ -4,7 +4,7 @@ import type { Klasifikasi } from './klasifikasi'
 import { lokasiParagraf, type InfoParagraf } from './paragraf'
 import { buatTemuan, type Temuan } from './temuan'
 
-const POLA_MONO = /courier|consolas|mono|menlo|monaco|lucida console|source code/i
+export const POLA_MONO = /courier|consolas|mono|menlo|monaco|lucida console|source code/i
 
 export const formatPt = (setengahPoin: number) => `${String(setengahPoin / 2).replace('.', ',')} pt`
 

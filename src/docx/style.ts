@@ -130,6 +130,8 @@ function setengahPoin(val: string | null): number | null {
 // ---------- Hasil resolusi ----------
 
 export interface FormatRun {
+  /** Elemen w:r asli (dipakai fitur rapikan untuk menulis format langsung). */
+  el: Element
   teks: string
   /** Nama font Latin (slot ascii; jatuh ke hAnsi bila ascii tidak ada). */
   font: Nilai<string> | null
@@ -294,6 +296,7 @@ function resolveRun(r: Element, teks: string, koleksi: KoleksiStyle, rantaiP: St
       : null
 
   return {
+    el: r,
     teks,
     font,
     ukuran: terkuat(lapisan, (el) => setengahPoin(atr(anak(el, 'sz'), 'val'))),

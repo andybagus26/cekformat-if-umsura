@@ -8,10 +8,10 @@ import { klasifikasi } from '../cek/klasifikasi'
 import { semuaParagraf } from '../cek/paragraf'
 import { bukaDocx } from '../docx/baca'
 import { bacaSection } from '../docx/section'
-import { DocxError, W } from '../docx/xml'
-import { parseXml } from '../docx/xml'
+import { DocxError, parseXml, W } from '../docx/xml'
 import type { FileAturan } from '../rules'
 import type { Catatan } from './jenis'
+import { rapikanFont } from './font'
 import { rapikanKertasMargin } from './kertas-margin'
 import { POLA_BAGIAN_TEKS, sidikJari } from './sidik'
 import { simpanSalinan } from './simpan'
@@ -66,6 +66,7 @@ export async function rapikan(data: ArrayBuffer | Uint8Array, rules: FileAturan)
   const catatan: Catatan = { perubahan: [], dilewati: [] }
 
   rapikanKertasMargin(sections, rules, sectionSampul(paragraf, jenis), catatan)
+  rapikanFont(paragraf, jenis, rules, catatan)
 
   const hasil = await simpanSalinan(
     zip,

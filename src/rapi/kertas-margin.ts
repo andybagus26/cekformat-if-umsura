@@ -1,6 +1,5 @@
 import type { Section } from '../docx/section'
-import { anak } from '../docx/xml'
-import { W } from '../docx/xml'
+import { anak, W } from '../docx/xml'
 import { lokasiSection } from '../cek/lokasi'
 import { dalamToleransi, formatCm } from '../cek/satuan'
 import { cariAturan, type FileAturan } from '../rules'
