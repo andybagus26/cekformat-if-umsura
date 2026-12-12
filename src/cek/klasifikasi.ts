@@ -22,8 +22,11 @@ export interface Klasifikasi {
   alasan: string
   /** Untuk caption: dari awalan teks "Tabel"/"Gambar"; null bila tidak jelas. */
   jenisCaption?: 'tabel' | 'gambar' | null
+  /** Paragraf isi di bawah judul ABSTRAK/ABSTRACT (spasinya ambigu di pedoman). */
+  bagian?: 'abstrak'
 }
 
+const JUDUL_ABSTRAK = new Set(['ABSTRAK', 'ABSTRACT'])
 const JUDUL_PUSTAKA = new Set(['DAFTAR PUSTAKA', 'DAFTAR REFERENSI', 'REFERENSI', 'BIBLIOGRAFI'])
 const JUDUL_DAFTAR = new Set([
   'DAFTAR ISI',
@@ -59,7 +62,7 @@ const rapikan = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 export function klasifikasi(daftar: InfoParagraf[]): Klasifikasi[] {
   const hasil: Klasifikasi[] = []
-  let zona: 'pustaka' | 'daftar' | null = null
+  let zona: 'pustaka' | 'daftar' | 'abstrak' | null = null
   let sesudahBab = false
 
   for (const { fmt } of daftar) {
@@ -102,7 +105,7 @@ export function klasifikasi(daftar: InfoParagraf[]): Klasifikasi[] {
     sesudahBab = false
 
     if (nama.includes('heading 1') || JUDUL_LAIN.has(T) || T.startsWith('LAMPIRAN')) {
-      zona = JUDUL_PUSTAKA.has(T) ? 'pustaka' : JUDUL_DAFTAR.has(T) ? 'daftar' : null
+      zona = JUDUL_PUSTAKA.has(T) ? 'pustaka' : JUDUL_DAFTAR.has(T) ? 'daftar' : JUDUL_ABSTRAK.has(T) ? 'abstrak' : null
       k('judul_lain', 'judul bagian (bukan "BAB"); pedoman hanya menyebut ukuran judul bab')
       continue
     }
@@ -136,7 +139,8 @@ export function klasifikasi(daftar: InfoParagraf[]): Klasifikasi[] {
     }
 
     if (t.length >= 60 || (t.length >= 25 && /[.!?:;]$/.test(t))) {
-      k('isi', 'paragraf kalimat panjang')
+      if (zona === 'abstrak') k('isi', 'paragraf di bawah judul ABSTRAK', { bagian: 'abstrak' })
+      else k('isi', 'paragraf kalimat panjang')
       continue
     }
 

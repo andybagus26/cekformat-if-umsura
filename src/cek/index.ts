@@ -7,6 +7,7 @@ import { cekKertas, cekMargin } from './kertas-margin'
 import { klasifikasi } from './klasifikasi'
 import { temuanAturanManual } from './manual'
 import { semuaParagraf } from './paragraf'
+import { cekSpasi } from './spasi'
 import type { Temuan } from './temuan'
 
 export async function periksaDokumen(dok: DokumenDocx, rules: FileAturan): Promise<Temuan[]> {
@@ -16,7 +17,11 @@ export async function periksaDokumen(dok: DokumenDocx, rules: FileAturan): Promi
   return [
     ...cekKertas(sections, rules),
     ...cekMargin(sections, rules),
-    ...kelompokkan([...cekFont(paragraf, jenis, rules), ...cekUkuran(paragraf, jenis, rules)]),
+    ...kelompokkan([
+      ...cekFont(paragraf, jenis, rules),
+      ...cekUkuran(paragraf, jenis, rules),
+      ...cekSpasi(paragraf, jenis, rules),
+    ]),
     ...temuanAturanManual(rules),
   ]
 }

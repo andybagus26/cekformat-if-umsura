@@ -26,6 +26,8 @@ describe('klasifikasi', () => {
     expect(ringkasan).toEqual([
       'judul_sampul: RANCANG BANGUN APLIK',
       'tidak_pasti: SKRIPSI',
+      'judul_lain: ABSTRAK',
+      'isi: Penelitian ini memba',
       'judul_lain: KATA PENGANTAR',
       'isi: Penelitian ini memba',
       'judul_bab: BAB I',
@@ -41,7 +43,8 @@ describe('klasifikasi', () => {
       'judul_lain: DAFTAR PUSTAKA',
       'daftar_pustaka: Fiktif, A. (2020). B',
     ])
-    expect(jenis[8].jenisCaption).toBe('tabel')
+    expect(jenis[10].jenisCaption).toBe('tabel')
+    expect(jenis[3].bagian).toBe('abstrak')
   })
 
   it('teks "Tabel 2.1" tanpa style Caption tidak dianggap caption', async () => {

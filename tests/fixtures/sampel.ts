@@ -21,13 +21,21 @@ export interface OpsiSampel {
   rPrIsi?: string
   /** Tambahkan paragraf kode program ber-font Courier New. */
   kode?: boolean
+  /** w:line spasi style Normal (default: diwarisi dari docDefaults = 276). */
+  spasiNormal?: number
+  /** w:line spasi style Bibliography (setengah: 240). */
+  spasiPustaka?: number
 }
 
 /** styles.xml yang mengikuti pedoman (dengan opsi untuk menyisipkan kesalahan). */
 export function stylesPedoman(o: OpsiSampel = {}): string {
   return (
     docDefaults(`${TNR}<w:sz w:val="20"/><w:szCs w:val="20"/>`, '<w:spacing w:after="0" w:line="276" w:lineRule="auto"/>') +
-    style({ id: 'Normal', default: true }) +
+    style({
+      id: 'Normal',
+      default: true,
+      pPr: o.spasiNormal ? `<w:spacing w:line="${o.spasiNormal}" w:lineRule="auto"/>` : undefined,
+    }) +
     style({ id: 'Title', nama: 'Title', basedOn: 'Normal', pPr: '<w:jc w:val="center"/>', rPr: '<w:b/><w:sz w:val="28"/>' }) +
     style({
       id: 'Heading1',
@@ -48,7 +56,7 @@ export function stylesPedoman(o: OpsiSampel = {}): string {
       id: 'Bibliography',
       nama: 'Bibliography',
       basedOn: 'Normal',
-      pPr: '<w:spacing w:line="240" w:lineRule="auto"/><w:ind w:left="567" w:hanging="567"/>',
+      pPr: `<w:spacing w:line="${o.spasiPustaka ?? 240}" w:lineRule="auto"/><w:ind w:left="567" w:hanging="567"/>`,
       rPr: `<w:sz w:val="${o.szPustaka ?? 20}"/>`,
     })
   )
@@ -70,6 +78,8 @@ export function sampelSkripsi(o: OpsiSampel = {}): OpsiDocx {
     body: [
       p('RANCANG BANGUN APLIKASI SIPADI UNTUK PENCATATAN JADWAL TANAM', { style: 'Title' }),
       p('SKRIPSI'),
+      p('ABSTRAK', { style: 'Heading1' }),
+      p(ISI, { pPr: '<w:spacing w:line="240" w:lineRule="auto"/>' }),
       p('KATA PENGANTAR', { style: 'Heading1' }),
       p(ISI, { sectPr: sectPr({ formatNomor: 'lowerRoman', mulaiNomor: 1 }) }),
       p('BAB I', { style: 'Heading1' }),
@@ -112,9 +122,13 @@ export const sampelSalahFontUkuran = () =>
     kode: true,
   })
 
+/** Isi berspasi 1,5 (dari style Normal) dan daftar pustaka berspasi 1,15. */
+export const sampelSalahSpasi = () => sampelSkripsi({ spasiNormal: 360, spasiPustaka: 276 })
+
 /** Semua sampel yang ditulis ke tests/fixtures/generated/ oleh script. */
 export const SEMUA_SAMPEL: Record<string, () => OpsiDocx> = {
   benar: sampelBenar,
   'salah-kertas-margin': sampelSalahKertasMargin,
   'salah-font-ukuran': sampelSalahFontUkuran,
+  'salah-spasi': sampelSalahSpasi,
 }
