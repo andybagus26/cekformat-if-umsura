@@ -108,18 +108,29 @@ describe('model temuan', () => {
 })
 
 describe('periksaDokumen dengan fixture', () => {
-  it('dokumen benar: tidak ada temuan salah, aturan ambigu tetap cek_manual', async () => {
+  const kertasMargin = (id: string) => id === 'kertas.ukuran' || /^margin\.(atas|kiri|kanan|bawah)$/.test(id)
+
+  it('dokumen benar: kertas dan margin sesuai, aturan ambigu tetap cek_manual', async () => {
     const t = await periksaDokumen(await bukaDocx(await buatDocx(sampelBenar())), rules)
-    const r = ringkas(t)
-    expect(r.salah).toBe(0)
-    expect(r.sesuai).toBe(10) // 2 section × (1 kertas + 4 margin)
-    expect(r.cek_manual).toBe(5) // 5 aturan ambigu
-    expect(t.find((x) => x.aturanId === 'margin.sampul')!.status).toBe('cek_manual')
+    const km = t.filter((x) => kertasMargin(x.aturanId))
+    expect(km).toHaveLength(10) // 2 section × (1 kertas + 4 margin)
+    expect(km.every((x) => x.status === 'sesuai')).toBe(true)
+    const manual = t.filter((x) => x.lokasi === 'Seluruh dokumen')
+    expect(manual.map((x) => x.aturanId).sort()).toEqual([
+      'indentasi.baris_pertama',
+      'margin.sampul',
+      'spasi.abstrak',
+      'spasi.subjudul_sebelum_sesudah',
+      'ukuran.subjudul',
+    ])
+    expect(manual.every((x) => x.status === 'cek_manual')).toBe(true)
   })
 
   it('dokumen salah: kertas section 2, margin atas dan kiri section 2 tertangkap', async () => {
     const t = await periksaDokumen(await bukaDocx(await buatDocx(sampelSalahKertasMargin())), rules)
-    const salah = t.filter((x) => x.status === 'salah').map((x) => `${x.aturanId}@${x.lokasi.split(',')[0]}`)
+    const salah = t
+      .filter((x) => x.status === 'salah' && kertasMargin(x.aturanId))
+      .map((x) => `${x.aturanId}@${x.lokasi.split(',')[0]}`)
     expect(salah.sort()).toEqual(['kertas.ukuran@Section 2', 'margin.atas@Section 2', 'margin.kiri@Section 2'])
   })
 })

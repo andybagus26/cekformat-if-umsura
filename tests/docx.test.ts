@@ -41,8 +41,8 @@ describe('bacaSection', () => {
       expect(sec.kertas).toEqual({ lebar: 8391, tinggi: 11906, orientasi: 'portrait' })
       expect(sec.margin).toMatchObject({ atas: cm(2.5), kiri: cm(2.5), kanan: cm(2), bawah: cm(2), footer: cm(1.25) })
     }
-    expect(s[0].cuplikan).toBe('KATA PENGANTAR')
-    expect(s[1].cuplikan).toBe('BAB I PENDAHULUAN')
+    expect(s[0].cuplikan.startsWith('RANCANG BANGUN APLIKASI SIPADI')).toBe(true)
+    expect(s[1].cuplikan).toBe('BAB I')
   })
 
   it('membedakan section yang salah dari yang benar', async () => {

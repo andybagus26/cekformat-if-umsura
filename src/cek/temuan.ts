@@ -22,6 +22,10 @@ export interface Temuan {
   aturanTerverifikasi: boolean
   /** Penjelasan tambahan, wajib untuk cek_manual. */
   alasan?: string
+  /** Asal nilai yang ditemukan, misalnya 'style "Normal"', untuk membantu memperbaiki. */
+  sumber?: string
+  /** Jumlah paragraf yang diwakili temuan ringkasan (lihat kelompok.ts). */
+  jumlah?: number
 }
 
 export interface IsiTemuan {
@@ -30,6 +34,8 @@ export interface IsiTemuan {
   diharapkan: string
   lokasi: string
   alasan?: string
+  sumber?: string
+  jumlah?: number
 }
 
 export function buatTemuan(aturan: Aturan, isi: IsiTemuan): Temuan {
@@ -47,9 +53,17 @@ export function buatTemuan(aturan: Aturan, isi: IsiTemuan): Temuan {
 
 export type Ringkasan = Record<Status, number> & { total: number }
 
-/** Hitung jumlah per status. Sengaja tidak ada status "lolos": hasil bukan jaminan. */
+/**
+ * Hitung jumlah per status, dalam satuan butir yang diperiksa (temuan ringkasan
+ * dihitung sebanyak paragraf yang diwakilinya).
+ * Sengaja tidak ada status "lolos": hasil bukan jaminan.
+ */
 export function ringkas(temuan: Temuan[]): Ringkasan {
-  const r: Ringkasan = { salah: 0, sesuai: 0, cek_manual: 0, total: temuan.length }
-  for (const t of temuan) r[t.status]++
+  const r: Ringkasan = { salah: 0, sesuai: 0, cek_manual: 0, total: 0 }
+  for (const t of temuan) {
+    const n = t.jumlah ?? 1
+    r[t.status] += n
+    r.total += n
+  }
   return r
 }
