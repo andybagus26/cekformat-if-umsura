@@ -22,6 +22,10 @@ export interface OpsiDocx {
   footers?: Record<string, string>
   /** Header: id relasi → isi w:hdr (tanpa pembungkus). */
   headers?: Record<string, string>
+  /** Atribut tambahan di elemen root w:document (misalnya xmlns:w14 dan mc:Ignorable). */
+  rootAttr?: string
+  /** Bagian ZIP tambahan, ditulis apa adanya (path → isi). */
+  ekstra?: Record<string, string>
 }
 
 export function esc(teks: string): string {
@@ -167,7 +171,7 @@ export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
 
   tambah(
     'word/document.xml',
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${o.body}</w:body></w:document>`,
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}${o.rootAttr ? ' ' + o.rootAttr : ''}><w:body>${o.body}</w:body></w:document>`,
   )
   if (o.styles !== undefined) {
     tambah(
@@ -183,6 +187,7 @@ export async function buatDocx(o: OpsiDocx): Promise<Uint8Array> {
     )
   }
 
+  for (const [path, isi] of Object.entries(o.ekstra ?? {})) tambah(path, isi)
   for (const [id, isi] of headers) {
     tambah(
       `word/header-${id}.xml`,
